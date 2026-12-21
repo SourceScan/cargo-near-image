@@ -147,3 +147,18 @@ jobs:
             CARGO_NEAR_VERSION=${{ needs.check_releases.outputs.cargo_near_version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  keepalive:
+    # GitHub turns off scheduled workflows in a public repository after 60 days
+    # without activity. Enabling this workflow again on every run keeps the daily
+    # schedule on. A workflow turned off by hand stays off: it no longer runs.
+    name: Keep the daily schedule on
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+
+    steps:
+      - name: Enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/on-release-publish.yml/enable"

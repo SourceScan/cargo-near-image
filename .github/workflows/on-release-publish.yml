@@ -61,13 +61,15 @@ jobs:
         id: get_cargo_near_version
         env:
           REQUESTED_CARGO_NEAR_VERSION: ${{ github.event.inputs.cargo_near_version || '' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
 
           if [ -n "$REQUESTED_CARGO_NEAR_VERSION" ]; then
             latest_version="$REQUESTED_CARGO_NEAR_VERSION"
           else
-            tag_name="$(curl -fsSL https://api.github.com/repos/near/cargo-near/releases/latest | jq -r '.tag_name')"
+            # Authenticated, so the lookup isn't refused by the anonymous rate limit shared by runner IPs.
+            tag_name="$(gh api repos/near/cargo-near/releases/latest --jq '.tag_name')"
             latest_version="${tag_name#cargo-near-v}"
           fi
 
